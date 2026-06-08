@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USER DASHBOARD - SECURE BANKING</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0; padding: 0;
+    background-image: url('https://www.2point0concepts.com/wp-content/uploads/2017/05/bank.jpg');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.container {
+    background-color: rgba(0, 0, 0, 0.7);
+    border-radius: 10px;
+    padding: 20px;
+    max-width: 400px;
+    width: 100%;
+}
+h1 { margin-bottom: 20px; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option-button {
+    background-color: #007BFF;
+    color: white;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.option-button:hover { background-color: #0056b3; }
+
+/* Popup overlay */
+.deposit-popup, .withdraw-popup, .error-popup {
+    display: none;
+    background-color: rgba(0,0,0,0.7);
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+}
+.popup-form {
+    background-color: #fff;
+    color: #000;
+    padding: 20px;
+    border-radius: 5px;
+    text-align: center;
+    position: relative;
+}
+.popup-heading { font-size: 24px; margin-bottom: 20px; }
+.close-popup { position: absolute; top: 10px; right: 10px; cursor: pointer; font-size: 18px; }
+.back-button {
+    background-color: #ccc;
+    color: black;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+.back-button:hover { background-color: #999; }
+.error-heading { font-size: 20px; color: red; margin-bottom: 20px; }
+.error-message { color: red; font-weight: bold; margin-bottom: 20px; }
+.balance { margin-top: 20px; font-size: 18px; color: #7FFF00; }
+input[type="number"] { padding: 8px; margin: 8px 0; }
+button { cursor: pointer; padding: 8px 16px; border: none; border-radius: 4px; background: #007BFF; color: #fff; }
+button:hover { background: #0056b3; }
+</style>
+</head>
+<body>
+<div class="container" id="dashboardContainer">
+    <h1>Welcome to Secure Bank Dashboard</h1>
+    <div class="options">
+        <button id="depositBtn"      class="option-button">Deposit</button>
+        <button id="withdrawBtn"     class="option-button">Withdraw</button>
+        <button id="checkBalanceBtn" class="option-button">Check Balance</button>
+        <button id="logoutBtn"       class="option-button">Logout</button>
+    </div>
+    <div class="balance" id="balanceDisplay">Your balance is: $0.00</div>
+</div>
+
+<!-- Deposit Popup -->
+<div id="depositPopup" class="deposit-popup">
+    <div class="popup-form">
+        <span class="close-popup" id="closeDepositPopup">&times;</span>
+        <h2 class="popup-heading">Deposit Cash</h2>
+        <label for="depositAmount">Enter Amount:</label>
+        <input type="number" id="depositAmount" name="depositAmount" required>
+        <button id="confirmDepositBtn">Confirm Deposit</button>
+        <button class="back-button" id="backToDashboardBtn">Back</button>
+    </div>
+</div>
+
+<!-- Withdraw Popup -->
+<div id="withdrawPopup" class="withdraw-popup">
+    <div class="popup-form">
+        <span class="close-popup" id="closeWithdrawPopup">&times;</span>
+        <h2 class="popup-heading">Withdraw Cash</h2>
+        <label for="withdrawAmount">Enter Amount:</label>
+        <input type="number" id="withdrawAmount" name="withdrawAmount" required>
+        <button id="confirmWithdrawBtn">Confirm Withdraw</button>
+        <button class="back-button" id="backToDashboardBtnWithdraw">Back</button>
+    </div>
+</div>
+
+<!-- Error Popup -->
+<div id="errorPopup" class="error-popup">
+    <div class="popup-form">
+        <span class="close-popup" id="closeErrorPopup">&times;</span>
+        <h2 class="error-heading">Error</h2>
+        <p class="error-message">Negative amounts are not allowed.</p>
+    </div>
+</div>
+
+<script>
+let userBalance = 0;
+
+function updateBalanceDisplay() {
+    document.getElementById("balanceDisplay").textContent =
+        `Your balance is: $${userBalance.toFixed(2)}`;
+}
+
+// Deposit
+document.getElementById("depositBtn").addEventListener("click", () => {
+    document.getElementById("depositPopup").style.display = "flex";
+});
+document.getElementById("closeDepositPopup").addEventListener("click", () => {
+    document.getElementById("depositPopup").style.display = "none";
+});
+document.getElementById("backToDashboardBtn").addEventListener("click", () => {
+    document.getElementById("depositPopup").style.display = "none";
+});
+document.getElementById("confirmDepositBtn").addEventListener("click", () => {
+    const amount = parseFloat(document.getElementById("depositAmount").value);
+    if (!isNaN(amount) && amount > 0) {
+        userBalance += amount;
+        alert(`Deposit of $${amount.toFixed(2)} added successfully!`);
+        document.getElementById("depositAmount").value = "";
+        document.getElementById("depositPopup").style.display = "none";
+        updateBalanceDisplay();
+    } else { showErrorPopup(); }
+});
+
+// Withdraw
+document.getElementById("withdrawBtn").addEventListener("click", () => {
+    document.getElementById("withdrawPopup").style.display = "flex";
+});
+document.getElementById("closeWithdrawPopup").addEventListener("click", () => {
+    document.getElementById("withdrawPopup").style.display = "none";
+});
+document.getElementById("backToDashboardBtnWithdraw").addEventListener("click", () => {
+    document.getElementById("withdrawPopup").style.display = "none";
+});
+document.getElementById("confirmWithdrawBtn").addEventListener("click", () => {
+    const amount = parseFloat(document.getElementById("withdrawAmount").value);
+    if (!isNaN(amount) && amount > 0) {
+        if (amount <= userBalance) {
+            userBalance -= amount;
+            alert(`Withdrawal of $${amount.toFixed(2)} completed successfully!`);
+            document.getElementById("withdrawAmount").value = "";
+            document.getElementById("withdrawPopup").style.display = "none";
+            updateBalanceDisplay();
+        } else {
+            alert("Insufficient balance for withdrawal.");
+        }
+    } else { showErrorPopup(); }
+});
+
+// Check Balance
+document.getElementById("checkBalanceBtn").addEventListener("click", () => {
+    alert(`Your balance is: $${userBalance.toFixed(2)}`);
+});
+
+// Logout
+document.getElementById("logoutBtn").addEventListener("click", () => {
+    window.location.href = "/signup";
+});
+
+// Error popup
+function showErrorPopup() {
+    document.getElementById("errorPopup").style.display = "flex";
+}
+document.getElementById("closeErrorPopup").addEventListener("click", () => {
+    document.getElementById("errorPopup").style.display = "none";
+});
+</script>
+</body>
+</html>
